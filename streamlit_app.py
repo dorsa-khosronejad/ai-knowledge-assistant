@@ -8,14 +8,16 @@ from app.services import vector_store
 from app.services.embeddings import EmbeddingError
 from app.services.ingestion import index_pdf
 from app.services.pdf_extractor import PDFExtractionError
+from app.services.rag import RAGError, answer_question
 
 setup_logging()
 settings.upload_dir.mkdir(parents=True, exist_ok=True)
 
 st.set_page_config(page_title="AI Knowledge Assistant", page_icon="📚", layout="wide")
 st.title("📚 AI Knowledge Assistant")
+st.caption("Ask questions about your PDFs. Answers come only from the documents.")
 
-# ---------- Sidebar: upload + library ----------
+# ---------- Sidebar ----------
 with st.sidebar:
     st.header("Documents")
     uploaded_files = st.file_uploader(
@@ -58,23 +60,48 @@ with st.sidebar:
             vector_store.delete_document(doc_id)
             st.rerun()
 
-# ---------- Main: retrieval test ----------
-st.subheader("Test retrieval")
-st.caption("Day 2 check: do the right passages come back? (LLM answers come on Day 3.)")
+    st.divider()
+    show_scores = st.checkbox("Show similarity scores", value=True)
+    if st.button("Clear chat"):
+        st.session_state.messages = []
+        st.rerun()
 
-question = st.text_input("Ask something about your documents")
+
+def render_sources(sources, show_scores):
+    with st.expander(f"Sources ({len(sources)})"):
+        for i, s in enumerate(sources, start=1):
+            score = f"  ·  similarity {s.score:.2f}" if show_scores else ""
+            st.markdown(f"**[{i}] {s.document}, page {s.page}**{score}")
+            st.text(s.text)
+
+
+# ---------- Chat ----------
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+
+for message in st.session_state.messages:
+    with st.chat_message(message["role"]):
+        st.markdown(message["content"])
+        if message.get("sources"):
+            render_sources(message["sources"], show_scores)
+
+question = st.chat_input("Ask a question about your documents")
 
 if question:
-    try:
-        with st.spinner("Searching..."):
-            results = vector_store.search(question, settings.top_k)
-    except EmbeddingError as exc:
-        st.error(str(exc))
-        results = []
+    st.session_state.messages.append({"role": "user", "content": question})
+    with st.chat_message("user"):
+        st.markdown(question)
 
-    if not results:
-        st.info("No results. Index a document first.")
-    for r in results:
-        st.markdown(f"**{r.document}, page {r.page}**  ·  similarity `{r.score:.2f}`")
-        st.text(r.text)
-        st.divider()
+    with st.chat_message("assistant"):
+        try:
+            with st.spinner("Searching documents..."):
+                answer = answer_question(question)
+        except (EmbeddingError, RAGError) as exc:
+            st.error(str(exc))
+        else:
+            st.markdown(answer.text)
+            if answer.sources:
+                render_sources(answer.sources, show_scores)
+            st.session_state.messages.append(
+                {"role": "assistant", "content": answer.text, "sources": answer.sources}
+            )
