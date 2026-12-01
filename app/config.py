@@ -12,10 +12,18 @@ class Settings:
     openai_api_key: str = os.getenv("OPENAI_API_KEY", "")
     data_dir: Path = Path(os.getenv("DATA_DIR", "data"))
     max_upload_mb: int = int(os.getenv("MAX_UPLOAD_MB", "25"))
+    embedding_model: str = os.getenv("EMBEDDING_MODEL", "text-embedding-3-small")
+    chunk_size: int = int(os.getenv("CHUNK_SIZE", "1000"))
+    chunk_overlap: int = int(os.getenv("CHUNK_OVERLAP", "200"))
+    top_k: int = int(os.getenv("TOP_K", "5"))
 
     @property
     def upload_dir(self) -> Path:
         return self.data_dir / "uploads"
+
+    @property
+    def chroma_dir(self) -> Path:
+        return self.data_dir / "chroma"
 
 
 settings = Settings()
