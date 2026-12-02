@@ -4,6 +4,7 @@ from typing import List
 from openai import OpenAI, OpenAIError
 
 from app.config import settings
+from app.services.errors import describe_openai_error
 
 logger = logging.getLogger(__name__)
 
@@ -17,7 +18,7 @@ class EmbeddingError(Exception):
 def _client() -> OpenAI:
     if not settings.openai_api_key:
         raise EmbeddingError("OPENAI_API_KEY is missing. Add it to your .env file.")
-    return OpenAI(api_key=settings.openai_api_key)
+    return OpenAI(api_key=settings.openai_api_key, timeout=60)
 
 
 def embed_texts(texts: List[str]) -> List[List[float]]:
@@ -34,7 +35,7 @@ def embed_texts(texts: List[str]) -> List[List[float]]:
             vectors.extend(item.embedding for item in response.data)
     except OpenAIError as exc:
         logger.exception("OpenAI embedding request failed")
-        raise EmbeddingError(f"Embedding request failed: {exc}") from exc
+        raise EmbeddingError(describe_openai_error(exc)) from exc
 
     logger.info("Embedded %d texts", len(vectors))
     return vectors

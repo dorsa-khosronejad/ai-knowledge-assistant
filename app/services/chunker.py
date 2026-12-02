@@ -34,6 +34,8 @@ def split_text(text: str, chunk_size: int, overlap: int) -> List[str]:
         end = min(start + chunk_size, len(text))
 
         if end < len(text):
+            # Look for a break in the last 40% of the window:
+            # paragraph, then line, then sentence, then word.
             window_start = start + int(chunk_size * 0.6)
             for sep in ("\n\n", "\n", ". ", " "):
                 pos = text.rfind(sep, window_start, end)

@@ -61,12 +61,13 @@ def add_chunks(doc_id: str, chunks: List[Chunk]) -> int:
 
 def search(question: str, k: int) -> List[RetrievedChunk]:
     collection = _collection()
-    if collection.count() == 0:
+    total = collection.count()
+    if total == 0:
         return []
     query_vector = embed_texts([question])[0]
     result = collection.query(
         query_embeddings=[query_vector],
-        n_results=min(k, collection.count()),
+        n_results=min(k, total),
         include=["documents", "metadatas", "distances"],
     )
     return [
@@ -85,7 +86,7 @@ def search(question: str, k: int) -> List[RetrievedChunk]:
 def list_documents() -> Dict[str, Dict]:
     """Return {doc_id: {"document": name, "chunks": count}}."""
     data = _collection().get(include=["metadatas"])
-    docs = {}
+    docs: Dict[str, Dict] = {}
     for meta in data["metadatas"]:
         entry = docs.setdefault(meta["doc_id"], {"document": meta["document"], "chunks": 0})
         entry["chunks"] += 1

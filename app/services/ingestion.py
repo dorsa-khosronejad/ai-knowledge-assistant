@@ -3,9 +3,9 @@ import logging
 from dataclasses import dataclass
 
 from app.config import settings
+from app.services import vector_store
 from app.services.chunker import chunk_pages
 from app.services.pdf_extractor import extract_pages
-from app.services import vector_store
 
 logger = logging.getLogger(__name__)
 
@@ -19,6 +19,7 @@ class IngestResult:
 
 
 def index_pdf(pdf_bytes: bytes, filename: str) -> IngestResult:
+    """Extract, chunk, embed and store a PDF. Idempotent: same bytes are indexed once."""
     doc_id = hashlib.sha256(pdf_bytes).hexdigest()[:16]
 
     if vector_store.is_indexed(doc_id):

@@ -2,7 +2,7 @@ import logging
 import re
 from dataclasses import dataclass
 
-import fitz  # PyMuPDF
+import pymupdf
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +28,7 @@ def _clean(text: str) -> str:
 def extract_pages(pdf_bytes: bytes, filename: str) -> list[PageText]:
     """Extract text page by page, preserving page numbers for citations."""
     try:
-        doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+        doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
     except Exception as exc:
         raise PDFExtractionError(f"'{filename}' is not a valid PDF.") from exc
 
