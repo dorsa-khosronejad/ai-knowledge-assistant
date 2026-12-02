@@ -4,7 +4,9 @@ Upload PDF documents, ask questions in plain language, and get an answer with th
 
 Built as an internal-tool prototype: a team (Operations, Legal, Finance) can ask questions about policies, contracts or manuals and verify every answer against the source page.
 
-<!-- Add a screenshot or GIF here: docs/demo.gif -->
+![Chat with cited sources](docs/screenshot.png)
+
+![Usage and feedback dashboard](docs/screenshot2.png)
 
 ## What it does
 

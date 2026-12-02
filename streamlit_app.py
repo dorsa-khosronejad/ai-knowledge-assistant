@@ -19,7 +19,7 @@ def render_sources(sources, show_scores):
         for s in sources:
             score = f"  ·  similarity {s['score']:.2f}" if show_scores else ""
             st.markdown(f"**[{s['number']}] {s['document']}, page {s['page']}**{score}")
-            st.caption(s["excerpt"])
+            st.text(s["excerpt"])
 
 
 def send_feedback(message, rating):
